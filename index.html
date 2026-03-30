@@ -42,6 +42,14 @@
     <div class="text-center py-6">
         <div id="liveClock" class="digital-clock text-6xl font-bold">00:00:00</div>
         <p id="liveDate" class="text-gray-400 mt-2 text-lg font-bold bn-text"></p>
+        
+        <div class="max-w-xs mx-auto mt-6 flex gap-2 justify-center">
+            <input type="number" id="num1" oninput="calc()" placeholder="0" class="w-20 p-2 bg-gray-900 border border-gray-700 rounded-lg text-center text-white focus:border-green-500 outline-none font-bold">
+            <span class="text-2xl font-bold self-center">×</span>
+            <input type="number" id="num2" oninput="calc()" placeholder="0" class="w-20 p-2 bg-gray-900 border border-gray-700 rounded-lg text-center text-white focus:border-green-500 outline-none font-bold">
+            <span class="text-2xl font-bold self-center">=</span>
+            <input type="text" id="result" readonly placeholder="0" class="w-24 p-2 bg-green-900/30 border border-green-700 rounded-lg text-center text-green-400 font-black outline-none">
+        </div>
         <img id="uLogo" src="" class="w-24 h-24 rounded-full mx-auto mt-6 border-4">
         <h1 id="uName" class="text-3xl font-black mt-3 uppercase tracking-tighter"></h1>
         <p id="uAddress" class="text-gray-400 text-sm font-bold bn-text"></p>
@@ -131,6 +139,13 @@
     let editMode = false;
     let currentEditId = null;
 
+    // --- ক্যালকুলেটর লজিক ---
+    window.calc = () => {
+        const n1 = document.getElementById('num1').value || 0;
+        const n2 = document.getElementById('num2').value || 0;
+        document.getElementById('result').value = n1 * n2;
+    };
+
     onSnapshot(doc(db, "admin", "settings"), (doc) => {
         if(doc.exists()){
             settings = doc.data();
@@ -170,7 +185,6 @@
         } else { alert(settings.error || "ভুল পাসওয়ার্ড!"); }
     };
 
-    // --- FIX: SEARCH FUNCTION ---
     window.searchMemo = async () => {
         const id = document.getElementById('searchInput').value.trim().toUpperCase();
         if(!id) return alert("আইডি দিন!");
@@ -209,7 +223,6 @@
         document.getElementById('finalBtn').innerText = "আপডেট ও ডাউনলোড";
     };
 
-    // --- FIX: ADD ROW FUNCTION ---
     window.addRow = () => {
         const div = document.createElement('div');
         div.className = "item-row flex gap-2 items-center";
@@ -237,7 +250,6 @@
         let items = [];
         names.forEach((n, i) => { if(n.value) items.push({n: n.value, p: prices[i].value}); });
 
-        // If editing, use old ID, else generate new
         const id = editMode ? currentEditId : "TVS-" + Math.floor(100000 + Math.random() * 900000);
         const dateTime = document.getElementById('liveDate').innerText + " | " + document.getElementById('liveClock').innerText;
 
